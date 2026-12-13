@@ -2,6 +2,7 @@
 
 ![AudienceIQ — The Infinity AI Buildfest 2026](./docs/infinity-ai-buildfest-2026-certificate.png)
 
+[![Demo Video](https://img.shields.io/badge/Demo%20Video-YouTube-FF0000?logo=youtube&logoColor=white)](https://youtu.be/7WvV_WV7Y9c)
 [![Python](https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Next.js](https://img.shields.io/badge/Next.js-15.5-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
@@ -74,7 +75,9 @@ Every feature listed below is implemented in the codebase:
 
 ## Screenshots & Demo
 
-> **Note:** Replace the placeholder image paths below with actual screenshots of the running application before final submission.
+- **Video Walkthrough:** [Watch the AudienceIQ Demo on YouTube](https://youtu.be/7WvV_WV7Y9c)
+
+> **Note:** Replace the placeholder screenshot paths below with actual screenshots of the running application if desired.
 
 | View | Preview |
 |------|---------|
