@@ -2,8 +2,6 @@
 
 ![AudienceIQ — The Infinity AI Buildfest 2026](./docs/infinity-ai-buildfest-2026-certificate.png)
 
-> **[ADD LIVE DEMO LINK HERE]** · **[ADD DEMO VIDEO LINK HERE]**
-
 [![Python](https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Next.js](https://img.shields.io/badge/Next.js-15.5-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
@@ -11,7 +9,7 @@
 [![Neo4j](https://img.shields.io/badge/Neo4j-Graph%20DB-008CC1?logo=neo4j&logoColor=white)](https://neo4j.com/)
 [![Qdrant](https://img.shields.io/badge/Qdrant-Vector%20DB-DC244C)](https://qdrant.tech/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-SQLAlchemy-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![License](https://img.shields.io/badge/License-%5BADD%20LICENSE%5D-lightgrey)](#contribution-guide--license)
+[![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-lightgrey)](#license--source-access)
 [![Status](https://img.shields.io/badge/Status-Active%20Prototype%20%2F%20Buildfest%202026-6366F1)](#recognition)
 
 ---
@@ -582,28 +580,17 @@ Building AudienceIQ end-to-end strengthened practical engineering skills across 
 
 ---
 
-## Contribution Guide & License
+## License & Source Access
 
-### Contributing
-
-Contributions, issues, and feature suggestions are welcome:
-
-1. Fork the repository and create a feature branch (`git checkout -b feature/your-feature`).
-2. Keep changes focused and ensure backend routes and frontend TypeScript types remain aligned.
-3. Open a Pull Request describing the motivation, architecture impact, and verification steps.
-
-### License
-
-> **[ADD LICENSE]** — No `LICENSE` file is currently present in the repository. Add an open-source license (e.g., MIT License) at the root before public distribution.
+All Rights Reserved. The source code for **AudienceIQ** is maintained privately and is not distributed publicly in this repository. Academic reviewers, scholarship committees, or potential collaborators may request controlled access by contacting the author below.
 
 ---
 
 ## Author & Contact
 
-**Mohammed Fackruddin Tusher**
+- **Name:** Mohammed Fackruddin Tusher
 - **Recognition:** Participant, *The Infinity AI Buildfest 2026 (Preliminary Round)* — CloudCamp Bangladesh & Dept. of CSE, BRAC University
-- **Email:** `[ADD YOUR EMAIL]`
-- **GitHub:** [github.com/tusher1612](https://github.com/tusher1612)
-- **LinkedIn:** `[ADD YOUR LINKEDIN URL]`
-- **Portfolio / Live Demo:** `[ADD YOUR PORTFOLIO / DEMO URL]`
-- **Institution / Program:** `[ADD UNIVERSITY / SCHOLARSHIP PROGRAM DETAILS IF APPLICABLE]`
+- **Hackathon Team:** Jarvis Rebooted (Team ID: 131)
+- **GitHub:** [tusher1612](https://github.com/tusher1612)
+- **Email:** [fackruddin.tusher@gmail.com](mailto:fackruddin.tusher@gmail.com) ([Open in Gmail](https://mail.google.com/mail/?view=cm&to=fackruddin.tusher@gmail.com))
+- **Portfolio:** [mohammedtusher.com](https://mohammedtusher.com/)
