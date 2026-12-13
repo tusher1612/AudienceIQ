@@ -1,6 +1,6 @@
 # AudienceIQ — AI-Powered Audience Intelligence Platform
 
-![AudienceIQ Banner Placeholder](./docs/banner-placeholder.png)
+![AudienceIQ — The Infinity AI Buildfest 2026](./docs/infinity-ai-buildfest-2026-certificate.png)
 
 > **[ADD LIVE DEMO LINK HERE]** · **[ADD DEMO VIDEO LINK HERE]**
 
@@ -30,14 +30,7 @@ Instead of forcing business operators to write complex database queries or stitc
 
 ### Recognition
 
-AudienceIQ was developed and presented for **The Infinity AI Buildfest 2026** (*Preliminary Round*, organized by **CloudCamp Bangladesh** and the **Department of CSE, BRAC University**).
-
-<details>
-<summary>View Certificate of Participation — The Infinity AI Buildfest 2026</summary>
-
-![Certificate of Participation — Mohammed Fackruddin Tusher](./docs/infinity-ai-buildfest-2026-certificate.png)
-
-</details>
+AudienceIQ was developed and presented for **The Infinity AI Buildfest 2026** (*Preliminary Round*, organized by **CloudCamp Bangladesh** and the **Department of CSE, BRAC University**) — certificate displayed in the banner above.
 
 ---
 
