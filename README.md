@@ -73,20 +73,10 @@ Every feature listed below is implemented in the codebase:
 
 ---
 
-## Screenshots & Demo
+## Demo & Documentation PDF
 
 - **Video Walkthrough:** [Watch the AudienceIQ Demo on YouTube](https://youtu.be/7WvV_WV7Y9c)
-
-> **Note:** Replace the placeholder screenshot paths below with actual screenshots of the running application if desired.
-
-| View | Preview |
-|------|---------|
-| **Overview Dashboard & AI Insights** | ![Overview Dashboard](./docs/screenshot1.png) |
-| **AI Copilot (NL-to-Cypher & Synthesis)** | ![AI Copilot](./docs/screenshot2.png) |
-| **Semantic Review Search (Cross-Lingual)** | ![Semantic Search](./docs/screenshot3.png) |
-| **AI Growth Plan & Progress Tracker** | ![Growth Plan](./docs/screenshot4.png) |
-| **Customer, Campaign & Product Analytics** | ![Deep Analytics](./docs/screenshot5.png) |
-| **Automated White-Label PDF Report** | ![PDF Report](./docs/screenshot6.png) |
+- **Downloadable Project Brief (PDF):** [AudienceIQ-Project-Details.pdf](./docs/AudienceIQ-Project-Details.pdf)
 
 ---
 
