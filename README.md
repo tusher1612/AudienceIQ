@@ -574,12 +574,16 @@ AudienceIQ empowers e-commerce operators, marketing analysts, and founders to:
 - **Detect churn and product defects early** by pairing behavioral cart-abandonment signals in Neo4j with semantic complaint clustering in Qdrant across English and Bengali feedback.
 - **Turn analytics into accountable execution** through persisted 6-dimension growth roadmaps and automated weekly/at-risk PDF executive briefs.
 
-### Measured / Pilot Metrics *(to be populated)*
+### Dataset Scope & Business-Sensitive Data Confidentiality
 
-- Synthetic & pilot dataset scale tested: **[ADD NUMBER]** customers, **[ADD NUMBER]** purchases, **[ADD NUMBER]** reviews, **[ADD NUMBER]** products, **[ADD NUMBER]** campaigns
-- Average AI Copilot / dashboard query response latency: **[ADD NUMBER]** ms / seconds
-- Estimated weekly reporting time saved per analyst/founder: **[ADD NUMBER]** hours/week
-- User/reviewer feedback or competition evaluation score: **[ADD NUMBER]**
+AudienceIQ was built to process **scraped e-commerce datasets** spanning customer profiles, product catalogs, marketing campaigns, browsing sessions, payment methods, and multilingual customer reviews (with an additional configurable synthetic dataset generator in `generate_synthetic_data.py` for offline testing).
+
+- **Why Exact Raw Figures Are Withheld:** Because the underlying evaluation datasets contain **scraped commercial and business-sensitive records**, specific customer counts, transaction volumes, proprietary revenue figures, latency benchmarks, and internal evaluation metrics are intentionally **not disclosed publicly**.
+- **Delivered Engineering Impact:**
+  - **Self-Service Intelligence Across 3 Data Engines:** Replaces manual Neo4j Cypher and SQL exploration with 4 structured analytics dashboards, 14 filtered semantic search endpoints, and an intent-routed AI Copilot.
+  - **Cross-Lingual Voice-of-Customer Mining:** Surfaces product defects and complaint patterns across English and Bengali feedback via 1024-dimensional Jina v5 embeddings and Qdrant payload filtering.
+  - **Automated Executive Delivery:** Compiles 18+ concurrent Neo4j analytics slices via `asyncio.gather` into branded WeasyPrint PDF reports delivered via Resend and HMAC-signed download links.
+  - **End-to-End Confidential Data Hygiene:** Raw scraped datasets (`*raw_data`), generated artifacts (`report_storage`), and secrets (`.env`) are excluded from version control and protected behind JWT authentication, RBAC, and `owner_user_id` scoping.
 
 ---
 
@@ -613,6 +617,7 @@ Building AudienceIQ end-to-end strengthened practical engineering skills across 
 - **Polyglot Data Modeling:** Designing complementary schemas across a property graph (Neo4j), a dense vector store (Qdrant), and a relational database (PostgreSQL) without duplicating responsibilities.
 - **Production-Minded LLM Engineering:** Managing multi-provider failover (`Groq` -> `OpenRouter`), enforcing strict Pydantic output contracts with automated repair/retry loops, preventing numerical hallucination, and defending against unsafe LLM-generated database queries.
 - **Application & AI Security Engineering:** Implementing salted `bcrypt` + dual-type JWT RBAC, HMAC-signed expiring download links (`itsdangerous`), Jinja2 HTML auto-escaping, strict Pydantic validation, and read-only `CypherValidator` guardrails for LLM-generated Neo4j queries.
+- **Business-Sensitive Data Stewardship:** Handling scraped commercial e-commerce data responsibly by separating raw datasets (`*raw_data`) and generated binaries (`report_storage`) from repositories, injecting verified aggregates rather than raw PII into LLM prompts, and gating outputs behind authenticated APIs.
 - **Asynchronous Backend Pipelines:** Orchestrating concurrent graph queries (`asyncio.gather`), background report generation, APScheduler cron rehydration, WeasyPrint HTML-to-PDF rendering, and HMAC-signed asset delivery.
 - **Modern Full-Stack Frontend Architecture:** Structuring a multilingual (`en`, `bn`, `hi`, `ja`), themeable Next.js 15 App Router application with typed API clients, SWR caching, Zustand state persistence, and interactive Recharts visualizations.
 
