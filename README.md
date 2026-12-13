@@ -125,7 +125,7 @@ flowchart TB
 ### Key Query Pipelines
 
 1. **Dynamic Schema Discovery:** On initialization, `SchemaService` queries Neo4j (`CALL db.labels()`, property keys, and `CALL db.relationshipTypes()`) so `CypherService` always supplies up-to-date graph structure to the LLM.
-2. **Copilot Intent Routing:** Fast-path keyword heuristics + LLM classification (`INTENT_DETECTION_PROMPT`) route incoming messages to `CHART_REQUEST`, `SEMANTIC_SEARCH`, `CYPHER_QUERY` (validated by `CypherValidator` before execution), or `AI_ANALYSIS` (grounded with pre-computed metrics).
+2. **Copilot Intent Routing:** Fast-path keyword heuristics + LLM classification (`INTENT_DETECTION_PROMPT`) route incoming messages to `CHART_REQUEST`, `SEMANTIC_SEARCH`, `CYPHER_QUERY` (extracted as `MATCH`/`CALL` blocks and sanitized via `CypherValidator.sanitize_query` with read-only/limit guardrails in `CypherValidator`), or `AI_ANALYSIS` (grounded with pre-computed metrics).
 3. **Report Pipeline:** `ReportService` gathers 18+ Neo4j analytics slices concurrently via `asyncio.gather`, generates strict JSON narratives with up to 3 Pydantic-validated attempts (with deterministic fallback), compiles HTML/CSS to PDF bytes via WeasyPrint, stores the BLOB in PostgreSQL, and emails recipients with signed download tokens.
 
 ---
@@ -522,6 +522,50 @@ All API routes are prefixed with `/api/v1` (except `/` and `/health`). Protected
 
 ---
 
+## Security & Cybersecurity Implementation
+
+AudienceIQ applies defense-in-depth application security, cryptographic access controls, and AI/LLM safety guardrails across its FastAPI backend, Next.js frontend, and polyglot database layer (Neo4j, Qdrant, PostgreSQL):
+
+### 1. Authentication, Password Storage & Dual-Token JWT Security
+- **Adaptive Salted Password Hashing (`app/core/security.py`):** User passwords are never stored in plaintext. Hashing and verification use `bcrypt` with per-user generated salts (`bcrypt.hashpw(..., bcrypt.gensalt())` and `bcrypt.checkpw(...)`).
+- **HS256 Dual-Token OAuth2 Flow (`app/api/v1/routers/auth.py`):** Login issues both a short-lived **access token** (`type="access"`, default TTL `30` minutes) and a **refresh token** (`type="refresh"`, default TTL `7` days) signed with `SECRET_KEY` (`HS256` via `python-jose`).
+- **Token-Type Confusion Prevention (`app/core/dependencies.py`, `auth.py`):** Protected API dependencies explicitly require `payload.get("type") == "access"`, while `/api/v1/auth/refresh` strictly requires `payload.get("type") == "refresh"`, rejecting misused or forged token types with `401 Unauthorized`.
+- **Account & Credential Validation (`app/schemas/auth.py`):** `UserCreate` enforces `EmailStr` validation, username length bounds (`3–50` chars), and password length bounds (`8–128` chars); duplicate emails/usernames return `409 Conflict`, and inactive accounts (`is_active == False`) are blocked with `403 Forbidden`.
+
+### 2. Authorization, RBAC & User-Scoped Resource Isolation
+- **Authenticated API Surface:** Every endpoint in the `analytics`, `search`, `chat`, and `reports` routers—along with `/api/v1/auth/me`—is guarded by `Depends(get_current_user)` using FastAPI's `OAuth2PasswordBearer`.
+- **Role-Based Access Control (RBAC) for Admin CMS (`app/api/v1/routers/docs.py`, `audience-frontend/app/docs/admin/page.tsx`):** All `/api/v1/docs/admin/*` routes enforce `Depends(get_current_active_superuser)`, returning `403 Forbidden` for standard users, alongside visibility schedule checks (`_is_docs_publicly_available`) on public documentation endpoints.
+- **Per-User Resource Scoping (`app/crud/reports.py`):** White-label branding profiles (`BrandingProfile`), report generation jobs (`ReportJob`), and recurring APScheduler cron jobs (`ReportSchedule`) filter queries by `owner_user_id == current_user.id` so users cannot access or mutate another user's report configurations or schedules.
+
+### 3. Cryptographic Signed URLs & Anti-IDOR Report Delivery
+- **HMAC-Signed Expiring Download Links (`app/services/reports/delivery.py`, `app/api/v1/routers/reports.py`):** Email notifications deliver PDF download links authenticated via `itsdangerous.URLSafeTimedSerializer` using a dedicated secret (`REPORT_SIGNING_SECRET`), namespace isolation (`salt="report-download"`), and configurable TTL (`REPORT_DOWNLOAD_TTL_SECONDS`, default `7` days).
+- **Signature & Job-ID Binding Verification:** `verify_download_token(token, expected_job_id)` rejects tampered signatures (`BadSignature`), expired links (`SignatureExpired`), and mismatched IDs (`int(data.get("job_id")) != expected_job_id`) before streaming `report_pdf` bytes directly from PostgreSQL—mitigating Insecure Direct Object Reference (IDOR) attacks and eliminating cookie/bearer-token exposure inside emails.
+
+### 4. AI Security, Prompt-Injection & Graph Database Guardrails
+- **NL-to-Cypher Safety (`app/services/ai/cypher_validator.py`, `app/services/ai/cypher_service.py`):** Because AI Copilot translates natural language into Neo4j Cypher queries, `CypherValidator` implements:
+  - **Destructive Operation Blocking (`validate()`):** Detects and blocks write/destructive patterns including `DROP`, `DELETE`, `REMOVE`, `DETACH DELETE`, `CREATE ... DELETE`, `SET ...= ... DELETE`, and `MATCH (.) WHERE ... DELETE`.
+  - **Read-Only Start Keyword Allowlist:** Restricts valid query prefixes to `MATCH`, `OPTIONAL MATCH`, `CALL`, and `YIELD`.
+  - **Query Sanitization & DoS Mitigation (`sanitize_query()`):** Called inline by `CypherService.execute_query()` before running against Neo4j to normalize incomplete clauses and automatically append `LIMIT 50` when no `LIMIT` bound exists, preventing unbounded graph scans. *(Note: `CypherService` currently invokes `sanitize_query()` inline; calling `validate()` directly prior to execution provides an additional strict rejection gate already defined in `CypherValidator`.)*
+- **Anti-Hallucination & Strict Schema Contracts:** Quantitative metrics are computed deterministically in Neo4j/Python before prompting LLMs, and structured AI outputs are validated against strict Pydantic v2 models (`ReportNarrativeLLMOutput`, insights schemas) with retry loops (`MAX_LLM_ATTEMPTS = 3`).
+
+### 5. Input Validation, Template Auto-Escaping, CORS & Secret Hygiene
+- **Jinja2 HTML Auto-Escaping (`app/services/reports/render.py`):** PDF generation initializes Jinja2 with `autoescape=select_autoescape(["html", "xml"])`, protecting WeasyPrint HTML-to-PDF rendering against HTML/template injection when interpolating branding fields or AI text.
+- **Strict Payload Bounds (`app/schemas/reports.py`, `app/api/v1/routers/reports.py`):** Branding palette inputs must match strict 6-digit hex codes (`^#[0-9A-Fa-f]{6}$`), and email report recipient lists are capped at `REPORT_MAX_RECIPIENTS` (`20`) to prevent email-relay abuse.
+- **Explicit CORS Allowlist (`app/main.py`):** `CORSMiddleware` restricts cross-origin requests to explicit frontend origins (`http://localhost:3000` and `https://audience-intel-platform.vercel.app`).
+- **Environment-Isolated Secrets (`app/core/config.py`):** JWT signing keys, HMAC download secrets, database URIs, and external LLM/embedding API keys are loaded from `.env` via `pydantic_settings.BaseSettings` and excluded from public distribution.
+
+### Security Architecture Summary
+
+| Security Control | Primary Defense Against | Implementation Reference |
+|------------------|-------------------------|--------------------------|
+| **`bcrypt` + Dual HS256 JWT (`access` / `refresh`)** | Credential compromise, token misuse, unauthorized API access | `app/core/security.py`, `app/api/v1/routers/auth.py` |
+| **Superuser RBAC & `owner_user_id` Filtering** | Privilege escalation, broken object-level authorization | `app/core/dependencies.py`, `app/api/v1/routers/docs.py`, `app/crud/reports.py` |
+| **`itsdangerous` HMAC Signed URLs + TTL** | IDOR on PDF downloads, link tampering, replay after expiry | `app/services/reports/delivery.py`, `app/api/v1/routers/reports.py` |
+| **`CypherValidator` Read-Only & `LIMIT` Guardrails** | LLM prompt-injected graph mutations, Neo4j resource exhaustion | `app/services/ai/cypher_validator.py`, `app/services/ai/cypher_service.py` |
+| **Jinja2 `autoescape`, Regex Bounds & CORS Allowlist** | HTML/template injection, email abuse, unauthorized origins | `app/services/reports/render.py`, `app/schemas/reports.py`, `app/main.py` |
+
+---
+
 ## Impact & Results
 
 AudienceIQ empowers e-commerce operators, marketing analysts, and founders to:
@@ -568,6 +612,7 @@ Building AudienceIQ end-to-end strengthened practical engineering skills across 
 
 - **Polyglot Data Modeling:** Designing complementary schemas across a property graph (Neo4j), a dense vector store (Qdrant), and a relational database (PostgreSQL) without duplicating responsibilities.
 - **Production-Minded LLM Engineering:** Managing multi-provider failover (`Groq` -> `OpenRouter`), enforcing strict Pydantic output contracts with automated repair/retry loops, preventing numerical hallucination, and defending against unsafe LLM-generated database queries.
+- **Application & AI Security Engineering:** Implementing salted `bcrypt` + dual-type JWT RBAC, HMAC-signed expiring download links (`itsdangerous`), Jinja2 HTML auto-escaping, strict Pydantic validation, and read-only `CypherValidator` guardrails for LLM-generated Neo4j queries.
 - **Asynchronous Backend Pipelines:** Orchestrating concurrent graph queries (`asyncio.gather`), background report generation, APScheduler cron rehydration, WeasyPrint HTML-to-PDF rendering, and HMAC-signed asset delivery.
 - **Modern Full-Stack Frontend Architecture:** Structuring a multilingual (`en`, `bn`, `hi`, `ja`), themeable Next.js 15 App Router application with typed API clients, SWR caching, Zustand state persistence, and interactive Recharts visualizations.
 
@@ -583,7 +628,7 @@ All Rights Reserved. The source code for **AudienceIQ** is maintained privately 
 
 - **Name:** Mohammed Fackruddin Tusher
 - **Recognition:** Participant, *The Infinity AI Buildfest 2026 (Preliminary Round)* — CloudCamp Bangladesh & Dept. of CSE, BRAC University
-- **Hackathon Team:** Jarvis Rebooted (Team ID: 131)
+- **Hackathon Team:** Jervis Rebooted 3.0
 - **GitHub:** [tusher1612](https://github.com/tusher1612)
 - **Email:** [fackruddin.tusher@gmail.com](mailto:fackruddin.tusher@gmail.com) ([Open in Gmail](https://mail.google.com/mail/?view=cm&to=fackruddin.tusher@gmail.com))
 - **Portfolio:** [mohammedtusher.com](https://mohammedtusher.com/)
